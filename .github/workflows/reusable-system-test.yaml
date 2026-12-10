@@ -54,10 +54,15 @@ jobs:
       actions: write   # actions/download-artifact + actions/upload-artifact
     steps:
       ## Persistent self-hosted runners keep root-owned files written by earlier
-      ## `docker run -v $PWD:...` steps, which makes actions/checkout fail to clean up.
-      - name: Fix workspace ownership (self-hosted)
+      ## `docker run -v $PWD:...` steps, which makes actions/checkout fail to clean up. Delete the contents here as root.
+      - name: Clean workspace (self-hosted)
         if: runner.environment == 'self-hosted'
-        run: sudo chown -R "$(id -u):$(id -g)" "$GITHUB_WORKSPACE" || true
+        run: |
+          id
+          ls -la "$GITHUB_WORKSPACE" | head -20
+          findmnt -R "$GITHUB_WORKSPACE" || true
+          sudo find "$GITHUB_WORKSPACE" -mindepth 1 -delete
+          ls -la "$GITHUB_WORKSPACE"
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
