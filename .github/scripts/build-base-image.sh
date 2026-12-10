@@ -88,10 +88,19 @@ else
 
     BASE_IMAGE_ID=$(docker images -q "${BASE_TAG}:latest")
 
-    #DOCKER_BUILDKIT=1 docker build --pull --tag "${BASE_TAG}:latest" \
-    DOCKER_BUILDKIT=1 docker build --tag "${BASE_TAG}:latest" \
+    ## s390x needs its own base Dockerfile (different wxWidgets and Java paths)
+    ## and does not use --pull.
+    if [ "$(uname -m)" = "s390x" ]; then
+        BASE_DOCKERFILE="Dockerfile.${BASE_TYPE}.s390x"
+        BASE_PULL=""
+    else
+        BASE_DOCKERFILE="Dockerfile.${BASE_TYPE}"
+        BASE_PULL="--pull"
+    fi
+
+    DOCKER_BUILDKIT=1 docker build ${BASE_PULL} --tag "${BASE_TAG}:latest" \
        ${BASE_CACHE} \
-       --file ".github/dockerfiles/Dockerfile.${BASE_TYPE}.s390x" \
+       --file ".github/dockerfiles/${BASE_DOCKERFILE}" \
        --build-arg MAKEFLAGS=-j6 \
        --build-arg USER=otptest --build-arg GROUP=uucp \
        --build-arg uid="$(id -u)" \

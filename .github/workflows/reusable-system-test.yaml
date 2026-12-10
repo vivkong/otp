@@ -27,6 +27,16 @@ on:
       base_branch:
         required: true
         type: string
+      runner:
+        required: false
+        type: string
+        default: ubuntu-latest
+        description: "Runner label to run the job on"
+      set_kernel_params:
+        required: false
+        type: boolean
+        default: true
+        description: "Set kernel parameters (legacy_tiocsti, core_pattern). Disable where /proc/sys is read-only (e.g. s390x)"
 
 env:
   BASE_BRANCH: ${{ inputs.base_branch }}
@@ -38,7 +48,7 @@ permissions:
 jobs:
   system-test:
     name: Test Erlang/OTP (system)
-    runs-on: ubuntu-latest
+    runs-on: ${{ inputs.runner }}
     permissions:
       contents: read   # actions/checkout + ./.github/actions/build-base-image
       actions: write   # actions/download-artifact + actions/upload-artifact
@@ -63,12 +73,16 @@ jobs:
           docker run -v $PWD/make_test_dir:/buildroot/otp/erts/make_test_dir otp \
             "ct_run -refresh_logs /buildroot/otp/erts/make_test_dir"
       - name: Run system tests
+        env:
+          SET_KERNEL_PARAMS: ${{ inputs.set_kernel_params }}
         run: |
           ## Remove systemd-coredump
           ! sudo apt remove systemd-coredump
           ## Removing systemd-coredump, caused apport to be installed instead, so we disable it
           ! sudo service apport stop
-          sudo bash -c "echo 'core.%p' > /proc/sys/kernel/core_pattern"
+          if [ "${SET_KERNEL_PARAMS}" = "true" ]; then
+            sudo bash -c "echo 'core.%p' > /proc/sys/kernel/core_pattern"
+          fi
           docker run --ulimit core=-1 --ulimit nofile=5000:5000 --pids-limit 512 \
             -e CTRUN_TIMEOUT=90 -e SPEC_POSTFIX=gh \
             -e EXTRA_ARGS="-ct_hooks cth_surefire [{path,\"/buildroot/otp/erts/make_test_dir/system_junit.xml\"}]" \
