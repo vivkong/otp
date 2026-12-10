@@ -60,6 +60,12 @@ jobs:
       fail-fast: false
 
     steps:
+      ## Persistent self-hosted runners keep root-owned files written by earlier
+      ## `docker run -v $PWD:...` steps, which makes actions/checkout fail to clean up.
+      - name: Fix workspace ownership (self-hosted)
+        if: runner.environment == 'self-hosted'
+        run: sudo chown -R "$(id -u):$(id -g)" "$GITHUB_WORKSPACE" || true
+
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
