@@ -65,7 +65,7 @@ typedef Uint16 erlfp16;
 
 #define MASK_BITS(src,dst,mask) (((src) & (mask)) | ((dst) & ~(mask)))
 
-static byte get_bit(byte b, size_t a_offs); 
+static byte get_bit(byte b, size_t a_offs);
 
 /* If the proc bin is larger than 16 MB,
    we only increase by 20% instead of doubling */
@@ -1318,7 +1318,7 @@ erts_bs_put_binary_all(ErlBitsState *EBS, Process *c_p, Eterm arg, Uint unit)
     Uint offset, size;
     byte *base;
 
-    /* This instruction is always preceded by a size calculation that 
+    /* This instruction is always preceded by a size calculation that
      * guarantees that 'arg' is a bitstring. */
     ASSERT(is_bitstring(arg));
     ERTS_GET_BITSTRING(arg, base, offset, size);
@@ -1348,7 +1348,7 @@ erts_bs_put_float(ErlBitsState *EBS, Process *c_p, Eterm arg, Uint num_bits, int
     if (BIT_OFFSET(EBS->erts_bin_offset) == 0) {
 	Uint32 a;
 	Uint32 b;
-	
+
 	if (num_bits == 64) {
 	    union {
 		double f64;
@@ -1533,7 +1533,7 @@ erts_bs_put_float(ErlBitsState *EBS, Process *c_p, Eterm arg, Uint num_bits, int
 #ifdef DOUBLE_MIDDLE_ENDIAN
 	FloatDef fbuf, ftmp;
 #endif
-	
+
 	if (num_bits == 64) {
 	    if (is_float(arg)) {
 #ifdef DOUBLE_MIDDLE_ENDIAN
@@ -1629,9 +1629,6 @@ erts_bs_put_float(ErlBitsState *EBS, Process *c_p, Eterm arg, Uint num_bits, int
             Uint n = BYTE_OFFSET(num_bits);
             byte *dst = tmp_buf + n;
 
-            /* num_bits is 16, 32 or 64 here; tell the compiler so it does
-             * not emit a bogus -Wstringop-overflow warning. */
-            ERTS_ASSUME(n >= 1 && n <= sizeof(tmp_buf));
             do {
                 *--dst = *bptr++;
             } while (--n != 0);
@@ -2259,7 +2256,7 @@ erts_bs_get_utf16(ErlSubBits *sb, Uint flags)
                            tmp_buf, 0, n);
 	src = tmp_buf;
     }
-    
+
     /*
      * Get the first (and maybe only) 16-bit word. See if we are done.
      */
@@ -2293,7 +2290,7 @@ erts_bs_get_utf16(ErlSubBits *sb, Uint flags)
 }
 
 static byte
-get_bit(byte b, size_t offs) 
+get_bit(byte b, size_t offs)
 {
     return (b >> (7-offs)) & 1;
 }
