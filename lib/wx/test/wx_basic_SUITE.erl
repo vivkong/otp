@@ -258,7 +258,7 @@ wx_misc(_Config) ->
     ?m(true, length(wx_misc:getOsDescription()) > 0),
     IsLitte = case <<1:32/native>> of 
 		  <<1:8, 0:24>> -> true;
-		  <<0:24,1:16>> -> false
+		  <<0:24,1:8>> -> false
 	      end,
     ?m(IsLitte, wx_misc:isPlatformLittleEndian()),
     ?m(true, is_boolean(wx_misc:isPlatform64Bit())),

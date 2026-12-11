@@ -1629,6 +1629,9 @@ erts_bs_put_float(ErlBitsState *EBS, Process *c_p, Eterm arg, Uint num_bits, int
             Uint n = BYTE_OFFSET(num_bits);
             byte *dst = tmp_buf + n;
 
+            /* num_bits is 16, 32 or 64 here; tell the compiler so it does
+             * not emit a bogus -Wstringop-overflow warning. */
+            ERTS_ASSUME(n >= 1 && n <= sizeof(tmp_buf));
             do {
                 *--dst = *bptr++;
             } while (--n != 0);

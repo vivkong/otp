@@ -103,7 +103,8 @@ jobs:
             sudo sysctl -w dev.tty.legacy_tiocsti=1
             sudo bash -c "echo 'core.%p' > /proc/sys/kernel/core_pattern"
           fi
-          docker run --ulimit core=-1 --ulimit nofile=5000:5000 --pids-limit 1024 \
+          docker run --ulimit core=-1 --ulimit nofile=5000:5000 --pids-limit 4096 \
+            -e DFLTCC=0 \
             -e CTRUN_TIMEOUT=90 -e SPEC_POSTFIX=gh \
             -e TEST_NEEDS_RELEASE=true -e "RELEASE_ROOT=/buildroot/otp/Erlang ∅⊤℞" \
             -e EXTRA_ARGS="-ct_hooks cth_surefire [{path,\"/buildroot/otp/$DIR/make_test_dir/${MATRIX_TYPE}_junit.xml\"}]" \

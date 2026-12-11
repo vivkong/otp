@@ -808,6 +808,21 @@ zip_to_binary(Config) when is_list(Config) ->
     {ok, ZipName} = zip:zip(ZipName, [FileName]),
 
     %% Verify.
+    {ok, ZipFileB} = file:read_file(ZipName),
+    %% TEMP DIAGNOSTIC: show where the memory and file archives differ.
+    case ZipFileB =:= ZipB of
+        true -> ok;
+        false ->
+            Common = binary:longest_common_prefix([ZipB, ZipFileB]),
+            io:format("zip_to_binary: sizes memory=~p file=~p, "
+                      "first difference at offset ~p~n"
+                      "memory: ~p~nfile:   ~p~n",
+                      [byte_size(ZipB), byte_size(ZipFileB), Common,
+                       binary:part(ZipB, Common,
+                                   min(16, byte_size(ZipB) - Common)),
+                       binary:part(ZipFileB, Common,
+                                   min(16, byte_size(ZipFileB) - Common))])
+    end,
     {ok, ZipB} = file:read_file(ZipName),
     {ok, FData} = file:read_file(FileName),
     {ok, [{FileName, FData}]} = zip:unzip(ZipB, [memory]),

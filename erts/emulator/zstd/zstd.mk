@@ -46,11 +46,11 @@ ZSTD_LIBRARY = $(ZSTD_OBJDIR)/libzstd.a
 endif
 
 ifeq ($(TYPE),gcov)
-ZSTD_CFLAGS = -O0 -fprofile-arcs -ftest-coverage $(DEBUG_CFLAGS) $(DEFS) $(THR_DEFS)
+ZSTD_CFLAGS = -O0 -fprofile-arcs -ftest-coverage $(DEBUG_CFLAGS) $(DEFS) $(THR_DEFS) $(NO_MAYBE_UNINITIALIZED)
 else  # !gcov
 ifeq ($(TYPE),debug)
 ## DEBUGLEVEL=1 enables asserts, see common/debug.h for details
-ZSTD_CFLAGS = -DDEBUGLEVEL=1 $(DEBUG_CFLAGS) $(DEFS) $(THR_DEFS)
+ZSTD_CFLAGS = -DDEBUGLEVEL=1 $(DEBUG_CFLAGS) $(DEFS) $(THR_DEFS) $(NO_MAYBE_UNINITIALIZED)
 else # !debug && !gcov
 
 space:=$(subst ,, )
